@@ -56,6 +56,11 @@ form.bk .vc{display:flex;align-items:center;gap:6px;font-size:13px;color:#57534e
 form.bk .vc[hidden]{display:none}
 form.bk .vc select{display:inline-block;width:auto;min-height:32px;margin:0;padding:3px 6px;font-size:14px}
 form.bk .vc.hint{display:block;line-height:1.45}
+form.bk button.vtog{margin:0;padding:0 8px;height:32px;font-size:17px;line-height:1;background:#fff;
+ color:#57534e;border:1px solid #d6d3d1;border-radius:16px}
+form.bk button.vtog[aria-expanded="true"]{background:#fef3c7;border-color:#d97706}
+form.bk .vhint{margin-top:6px;padding:8px 10px;background:#fff;border:1px solid #e7e5e4;border-radius:6px}
+form.bk .vhint[hidden]{display:none}
 </style></head><body><header class="top"><span class="n" id="num">1 / 2</span><button id="prev" title="Previous (←)">◀</button><button id="next" title="Next (→)">▶</button></header><section class="pg" id="d1"><div class="cols"><div class="left"><video controls playsinline preload="metadata" src="media/001_2026-12-02-61.mp4#t=0.1"></video><div class="note">If the video does not play in this browser, <a href="media/001_2026-12-02-61.mp4">open the video file</a>.</div></div><div class="right"><div class="desc">北海银滩渡假,玩家的天堂<br>面积50平米<br> 每天300元人民币</div><form class="bk" data-form="Bookings" data-listing="2026-12-02-61.MP4" data-lid="DOC-20261202-TYRPV1" data-nid="NODE-D4A2B5" novalidate><div class="lbl">BOOKING · 预订</div><div class="vc" hidden>🎤 Voice 语音：<select class="miclang"><option value="en-US">English</option><option value="zh-CN">中文</option></select></div><label>Name 姓名<span class="rq">*</span><span class="fld"><input type="text" maxlength="300" data-key="Name" data-type="text" data-req="1"><button type="button" class="mic" hidden title="Voice input 语音输入" aria-label="Voice input">🎤</button></span></label><label>Check-in 入住日期<span class="rq">*</span><input type="date" maxlength="300" data-key="Check-in" data-type="date" data-req="1" data-nopast="1"></label><label>Check-out 退房日期<span class="rq">*</span><input type="date" maxlength="300" data-key="Check-out" data-type="date" data-req="1" data-nopast="1" data-afterprev="1"></label><label>Phone 电话<span class="rq">*</span><span class="fld"><input type="tel" maxlength="40" autocomplete="tel" data-key="Phone" data-type="tel" data-req="1"><button type="button" class="mic" hidden title="Voice input 语音输入" aria-label="Voice input">🎤</button></span></label><label>Email 邮箱<span class="rq">*</span><span class="fld"><input type="email" maxlength="120" autocomplete="email" data-key="Email" data-type="email" data-req="1"><button type="button" class="mic" hidden title="Voice input 语音输入" aria-label="Voice input">🎤</button></span></label><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Submit 提交</button><div class="msg"></div></form></div></div></section><section class="pg" id="d2"><div class="cols"><div class="left"><img class="main" src="media/002_IMG_9039.jpg" alt=""></div><div class="right"><div class="desc">独栋别墅<br>面积80平米<br>单价300元人民币一天</div><form class="bk" data-form="Transportation" data-listing="IMG_9039.png" data-lid="DOC-20261207-654D565D" data-nid="NODE-D4A2B5" novalidate><div class="lbl">Transportation</div><p class="note">Transportation information</p><div class="vc" hidden>🎤 Voice 语音：<select class="miclang"><option value="en-US">English</option><option value="zh-CN">中文</option></select></div><label>Flight #<span class="fld"><input type="text" maxlength="300" data-key="Flight #" data-type="text"><button type="button" class="mic" hidden title="Voice input 语音输入" aria-label="Voice input">🎤</button></span></label><label>Bus #<span class="fld"><input type="text" maxlength="300" data-key="Bus #" data-type="text"><button type="button" class="mic" hidden title="Voice input 语音输入" aria-label="Voice input">🎤</button></span></label><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Submit 提交</button><div class="msg"></div></form></div></div></section><script>const FORMS={"Bookings": {"url": "https://script.google.com/macros/s/AKfycbzhiCrGmlbSpljz8RYhLSi09WbJRjLy3EWWUq4AfWj3nLvuz5FXypBogyOlY9BgTc_t/exec", "g": null}, "Transportation": {"url": "https://script.google.com/macros/s/AKfycbzhiCrGmlbSpljz8RYhLSi09WbJRjLy3EWWUq4AfWj3nLvuz5FXypBogyOlY9BgTc_t/exec", "g": null}};
 (function(){
 const today=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
@@ -160,8 +165,16 @@ document.querySelectorAll('form.bk .vc').forEach(vc=>{
   sel.addEventListener('change',()=>{micLang=sel.value;try{localStorage.setItem('sbsMicLang',micLang);}catch(x){}
    document.querySelectorAll('form.bk .miclang').forEach(o=>{o.value=micLang;});stopMic();});
  } else {
+  // Only a small 🎤 button; tapping it opens / closes the how-to.
   vc.classList.add('hint');
-  vc.textContent=inApp
+  const tog=document.createElement('button'),box=document.createElement('div');
+  tog.type='button';tog.className='vtog';tog.textContent='\u{1F3A4}';
+  tog.title='Voice input help 语音输入说明';tog.setAttribute('aria-expanded','false');
+  box.className='vhint';box.hidden=true;
+  tog.addEventListener('click',()=>{box.hidden=!box.hidden;tog.setAttribute('aria-expanded',String(!box.hidden));});
+  box.addEventListener('click',()=>{box.hidden=true;tog.setAttribute('aria-expanded','false');});
+  vc.textContent='';vc.append(tog,box);
+  box.textContent=inApp
    ?'\u{1F3A4} To speak instead of type: tap in a box, then tap the \u{1F3A4} on your phone’s keyboard'+(isWeChat?'; or tap ⋯ at the top right and open this page in your browser':'; or open this page in Safari or Chrome')+'. 想用语音输入：点一下输入框，再点手机键盘上的 \u{1F3A4}；'+(isWeChat?'或点右上角 ⋯，选择在浏览器中打开。':'或用 Safari、Chrome 打开本页。')
    :isIOS
    ?'\u{1F3A4} To speak instead of type: tap in a box, then tap the \u{1F3A4} on the iPhone keyboard. 想用语音输入：点一下输入框，再点 iPhone 键盘上的 \u{1F3A4}。'
